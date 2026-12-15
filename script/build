@@ -112,6 +112,9 @@ build()
         GENERATOR=Ninja
     ${CMAKE} -GNinja -DOT_COMPILE_WARNING_AS_ERROR=ON "$@" "${OT_SRCDIR}" -B ${builddir}
 
+    # syscfg patching
+    sed -i "s#--rtos freertos /data/src/openthread.syscfg\$#--rtos freertos /data/src/openthread.syscfg \&\& ../../patch-syscfg.sh ${launchpad}#g" build/build.ninja
+
     if [[ -n ${OT_CMAKE_NINJA_TARGET[*]} ]]; then
 	    ${CMAKE} --build ${builddir} "${OT_CMAKE_NINJA_TARGET[@]}"
     else
@@ -209,7 +212,9 @@ main()
 
     options+=("$@")
 
-    build -DTI_SIMPLELINK_BOARD=${launchpad} "${options[@]}"
+    CCFG_TARGET=${launchpad} build -DTI_SIMPLELINK_BOARD=${launchpad} "${options[@]}"
+
+    /opt/ti/ti-cgt-armllvm_4.0.1.LTS/bin/tiarmobjcopy build/bin/ot-rcp.out --output-target ihex build/bin/${launchpad}.hex
 }
 
 main "$@"
